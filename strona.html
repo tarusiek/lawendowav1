@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lawendowa Barć pod Lasem — odświeżone</title>
+  <meta name="description" content="Lawendowa Barć pod Lasem — galeria, posty i kontakt. Elegancki, dostępny i animowany interfejs użytkownika." />
+
+  <!-- Fonts & icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Tailwind CDN (for prototyping) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            lavender: '#6B21A8',
+            honey: '#E9B949',
+            bg: '#FBF7FF'
+          },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui'],
+            serif: ['Playfair Display', 'serif']
+          },
+          boxShadow: {
+            soft: '0 6px 24px rgba(99,102,241,0.08)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root{
+      --accent: #6B21A8; /* lavender */
+      --accent-2: #E9B949; /* honey */
+      --bg: #FBF7FF;
+    }
+    html { scroll-behavior: smooth; }
+
+    /* page transition container */
+    .page-enter { opacity: 0; transform: translateY(8px); }
+    .page-enter-active { transition: opacity .45s ease, transform .45s ease; opacity:1; transform: translateY(0); }
+    .page-leave { opacity:1; }
+    .page-leave-active { opacity:0; transition: opacity .45s ease; }
+
+    /* polished gallery scrollbar */
+    .gallery-container::-webkit-scrollbar{ height:10px }
+    .gallery-container::-webkit-scrollbar-track{ background: transparent }
+    .gallery-container::-webkit-scrollbar-thumb{ background: linear-gradient(90deg,var(--accent),var(--accent-2)); border-radius:9999px }
+
+    /* subtle focus ring for accessibility */
+    :focus{ outline: 3px solid rgba(107,33,168,0.12); outline-offset: 2px }
+
+    /* blurred background for header shapes */
+    .hero-glow{ filter: blur(28px); opacity: .18 }
+
+    /* image modal */
+    .lightbox-backdrop{ background: rgba(9,10,12,0.6); backdrop-filter: blur(4px); }
+
+    /* small animation utilities */
+    .reveal { opacity:0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease }
+    .reveal.visible { opacity:1; transform: translateY(0) }
+
+    /* gallery items fill box and keep different aspect ratios pleasing */
+    .gallery-card{ flex:0 0 20rem; height:14rem; border-radius:1rem; overflow:hidden; background:#fff; box-shadow:0 10px 30px rgba(99,102,241,0.06); }
+    .gallery-card img{ width:100%; height:100%; object-fit:cover; display:block }
+
+    /* responsive grid fallback on small screens */
+    @media (max-width: 768px){ .gallery-card{ flex:0 0 16rem; height:12rem } }
+  </style>
+</head>
+<body class="bg-bg text-gray-800 antialiased">
+
+  <!-- NAVIGATION (sticky with animated underline) -->
+  <header class="sticky top-0 z-50 bg-white/75 backdrop-blur-md shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="strona.html" class="flex items-center gap-3" aria-label="Lawendowa Barć pod Lasem — strona główna">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-lavender to-yellow-400 flex items-center justify-center text-white shadow-md">
+          <i class="fas fa-seedling"></i>
+        </div>
+        <div>
+          <div class="text-sm font-semibold text-lavender">Lawendowa Barć</div>
+          <div class="text-xs -mt-1 text-gray-500">pod Lasem</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
+        <a href="strona.html" class="nav-link relative text-gray-700 hover:text-lavender" data-link>Strona główna</a>
+        <a href="gallery.html" class="nav-link relative text-gray-700 hover:text-lavender" data-link>Galeria</a>
+        <a href="posts.html" class="nav-link relative text-gray-700 hover:text-lavender" data-link>Posty</a>
+        <a href="about.html" class="nav-link relative text-gray-700 hover:text-lavender" data-link>O nas</a>
+        <a href="contact.html" class="nav-link relative text-gray-700 hover:text-lavender" data-link>Kontakt</a>
+      </nav>
+
+      <div class="flex items-center gap-4">
+        <button id="themeToggle" class="p-2 rounded-md hover:bg-gray-100" aria-pressed="false" title="Przełącz motyw">
+          <i class="far fa-sun"></i>
+        </button>
+
+        <button id="mobile-menu-button" class="md:hidden p-2 rounded-md hover:bg-gray-100" aria-controls="mobile-menu" aria-expanded="false">
+          <span class="sr-only">Otwórz menu</span>
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- mobile menu -->
+    <div id="mobile-menu" class="md:hidden hidden bg-white/95 border-t">
+      <div class="px-4 py-3 flex flex-col">
+        <a href="strona.html" class="py-2 rounded hover:bg-purple-50" data-link>Strona główna</a>
+        <a href="gallery.html" class="py-2 rounded hover:bg-purple-50" data-link>Galeria</a>
+        <a href="posts.html" class="py-2 rounded hover:bg-purple-50" data-link>Posty</a>
+        <a href="about.html" class="py-2 rounded hover:bg-purple-50" data-link>O nas</a>
+        <a href="contact.html" class="py-2 rounded hover:bg-purple-50" data-link>Kontakt</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- PAGE CONTAINER (used for smooth transitions) -->
+  <main id="page" class="page-enter page-enter-active">
+
+    <!-- HERO -->
+    <section class="relative overflow-hidden">
+      <div class="absolute -top-16 -left-16 w-72 h-72 rounded-full bg-gradient-to-tr from-lavender to-yellow-300 hero-glow opacity-30"></div>
+      <div class="max-w-7xl mx-auto px-6 py-20 grid md:grid-cols-2 gap-10 items-center">
+        <div class="space-y-6">
+          <h1 class="text-4xl md:text-5xl font-serif font-bold leading-tight text-lavender">Lawendowa Barć pod Lasem</h1>
+          <p class="text-lg text-gray-600 max-w-xl">Miejsce, w którym lawenda spotyka złoto — galeria, warsztaty i inspiracje. Zapraszamy do odkrywania naszych zdjęć, wpisów i wydarzeń.</p>
+
+          <div class="flex gap-4">
+            <a href="gallery.html" class="btn-primary inline-flex items-center gap-3 rounded-full px-6 py-3 shadow-soft hover:scale-101 transform transition">
+              <i class="fas fa-images"></i> Zobacz galerię
+            </a>
+            <a href="posts.html" class="btn-outline inline-flex items-center gap-3 rounded-full px-5 py-3 border hover:bg-yellow-50 transition">Ostatnie wpisy</a>
+          </div>
+
+          <div class="mt-4 text-sm text-gray-500">Adres: <strong>Chajczyny xx, 00-000 Chajczyny</strong> · <a href="contact.html" class="text-lavender">Skontaktuj się</a></div>
+        </div>
+
+        <!-- feature cards -->
+        <div class="grid grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl p-4 shadow-md hover:shadow-lg transition reveal">
+            <h4 class="text-sm font-semibold text-lavender">Warsztaty</h4>
+            <p class="text-xs text-gray-500 mt-2">Florystyka, wikliniarstwo i naturalne kosmetyki — warsztaty dla każdego.</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 shadow-md hover:shadow-lg transition reveal">
+            <h4 class="text-sm font-semibold text-lavender">Sklep lokalny</h4>
+            <p class="text-xs text-gray-500 mt-2">Miód, lawenda i rękodzieło od okolicznych twórców.</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 shadow-md hover:shadow-lg transition reveal">
+            <h4 class="text-sm font-semibold text-lavender">Wydarzenia</h4>
+            <p class="text-xs text-gray-500 mt-2">Koncerty, targi i wieczory tematyczne w sezonie.</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 shadow-md hover:shadow-lg transition reveal">
+            <h4 class="text-sm font-semibold text-lavender">Członkostwo</h4>
+            <p class="text-xs text-gray-500 mt-2">Dołącz do naszej społeczności — ekskluzywne rabaty i materiały edukacyjne.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALLERY PREVIEW (horizontal on desktop, grid on mobile) -->
+    <section class="py-14">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-bold text-lavender">Galeria zdjęć</h2>
+          <a href="gallery.html" class="text-sm font-semibold text-gray-600 hover:text-lavender">Zobacz wszystkie →</a>
+        </div>
+
+        <div id="gallery" class="gallery-container flex gap-6 overflow-x-auto pb-4 md:overflow-visible md:grid md:grid-cols-4 md:auto-rows-fr">
+          <!-- Items injected by JS for convenience - still graceful if JS disabled -->
+          <div class="gallery-card min-w-[18rem] md:min-w-0 bg-white rounded-xl shadow-md overflow-hidden reveal">
+            <img loading="lazy" src="https://source.unsplash.com/800x600/?lavender" alt="Lawenda" class="w-full h-44 object-cover">
+          </div>
+
+          <div class="gallery-card min-w-[18rem] md:min-w-0 bg-white rounded-xl shadow-md overflow-hidden reveal">
+            <img loading="lazy" src="https://source.unsplash.com/800x600/?honey" alt="Miód" class="w-full h-44 object-cover">
+          </div>
+
+          <div class="gallery-card min-w-[18rem] md:min-w-0 bg-white rounded-xl shadow-md overflow-hidden reveal">
+            <img loading="lazy" src="https://source.unsplash.com/800x600/?sunset,lavender" alt="Zachód" class="w-full h-44 object-cover">
+          </div>
+
+          <div class="gallery-card min-w-[18rem] md:min-w-0 bg-white rounded-xl shadow-md overflow-hidden reveal">
+            <img loading="lazy" src="https://source.unsplash.com/800x600/?flowers,field" alt="Kwiaty" class="w-full h-44 object-cover">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LATEST POSTS -->
+    <section class="py-14 bg-white">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-bold text-lavender">Ostatnie wpisy</h2>
+          <a href="posts.html" class="text-sm font-semibold text-gray-600 hover:text-lavender">Wszystkie wpisy →</a>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <article class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition reveal">
+            <img loading="lazy" src="https://source.unsplash.com/800x500/?lavender,workshop" alt="Post 1" class="w-full h-44 object-cover">
+            <div class="p-6">
+              <h3 class="text-lg font-semibold text-lavender">Warsztat: wianki z lawendy</h3>
+              <p class="mt-2 text-sm text-gray-600">Naucz się wiązać wspaniałe wianki — krok po kroku.</p>
+              <div class="mt-4 flex items-center justify-between">
+                <a href="posts/post1.html" class="text-sm font-semibold text-yellow-600 hover:text-yellow-700">Przeczytaj więcej →</a>
+                <span class="text-xs text-gray-400">5 min czytania</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition reveal">
+            <img loading="lazy" src="https://source.unsplash.com/800x500/?honey,bees" alt="Post 2" class="w-full h-44 object-cover">
+            <div class="p-6">
+              <h3 class="text-lg font-semibold text-lavender">Jak rozpoznać prawdziwy miód?</h3>
+              <p class="mt-2 text-sm text-gray-600">Kilka prostych testów i porad, które pomogą kupować świadomie.</p>
+              <div class="mt-4 flex items-center justify-between">
+                <a href="posts/post2.html" class="text-sm font-semibold text-yellow-600 hover:text-yellow-700">Przeczytaj więcej →</a>
+                <span class="text-xs text-gray-400">3 min czytania</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition reveal">
+            <img loading="lazy" src="https://source.unsplash.com/800x500/?flowers,bouquet" alt="Post 3" class="w-full h-44 object-cover">
+            <div class="p-6">
+              <h3 class="text-lg font-semibold text-lavender">Sezon na lawendę — kiedy przyjechać?</h3>
+              <p class="mt-2 text-sm text-gray-600">Najlepsze miesiące i porady na udaną wizytę w polu lawendy.</p>
+              <div class="mt-4 flex items-center justify-between">
+                <a href="posts/post3.html" class="text-sm font-semibold text-yellow-600 hover:text-yellow-700">Przeczytaj więcej →</a>
+                <span class="text-xs text-gray-400">4 min czytania</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-lavender text-white py-10 mt-12">
+      <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="text-center md:text-left">
+          <div class="font-semibold">Lawendowa Barć pod Lasem</div>
+          <div class="text-sm text-purple-100 mt-1">© <span id="currentYear"></span> Wszystkie prawa zastrzeżone</div>
+        </div>
+
+        <div class="flex gap-4">
+          <a href="#" class="hover:text-yellow-200" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="hover:text-yellow-200" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="hover:text-yellow-200" aria-label="Email"><i class="fas fa-envelope"></i></a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- LIGHTBOX (hidden by default) -->
+  <div id="lightbox" class="fixed inset-0 hidden items-center justify-center z-50">
+    <div class="absolute inset-0 lightbox-backdrop"></div>
+    <div class="relative max-w-3xl w-full mx-4">
+      <button id="lbClose" class="absolute right-3 top-3 z-50 bg-white/90 p-2 rounded-full shadow-md"><i class="fas fa-times"></i><span class="sr-only">Zamknij</span></button>
+      <div id="lbContent" class="bg-white rounded-xl overflow-hidden shadow-xl"></div>
+    </div>
+  </div>
+
+  <script>
+    // small helpers
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    // fill current year
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    // mobile menu toggle
+    const mobileBtn = $('#mobile-menu-button');
+    const mobileMenu = $('#mobile-menu');
+    mobileBtn.addEventListener('click', () => {
+      const expanded = mobileBtn.getAttribute('aria-expanded') === 'true';
+      mobileBtn.setAttribute('aria-expanded', String(!expanded));
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // theme toggle (simple: switches accent color for fun)
+    const themeToggle = $('#themeToggle');
+    let dark = false;
+    themeToggle.addEventListener('click', () => {
+      dark = !dark;
+      document.documentElement.style.setProperty('--accent', dark ? '#fcd34d' : '#6B21A8');
+      document.documentElement.style.setProperty('--accent-2', dark ? '#9f7aea' : '#E9B949');
+      themeToggle.setAttribute('aria-pressed', String(dark));
+      themeToggle.querySelector('i').className = dark ? 'fas fa-moon' : 'far fa-sun';
+    });
+
+    // reveal on scroll
+    const revealEls = $$('.reveal');
+    const io = new IntersectionObserver(entries => {
+      for(const e of entries) if(e.isIntersecting) e.target.classList.add('visible');
+    }, {threshold: 0.12});
+    revealEls.forEach(el => io.observe(el));
+
+    // simple page transition for internal links (graceful fallback to default navigation)
+    const internalLinks = $$('a[data-link]');
+    internalLinks.forEach(a => {
+      a.addEventListener('click', (ev) => {
+        const href = a.getAttribute('href');
+        // only animate for same-origin html pages
+        if(!href || href.startsWith('#') || href.startsWith('mailto:')) return;
+        ev.preventDefault();
+        document.getElementById('page').classList.add('page-leave-active');
+        setTimeout(() => window.location.href = href, 380);
+      });
+    });
+
+    // keyboard support for gallery lightbox
+    const lightbox = $('#lightbox');
+    const lbContent = $('#lbContent');
+    const lbClose = $('#lbClose');
+
+    // delegate click from gallery cards
+    document.addEventListener('click', (e) => {
+      const card = e.target.closest('.gallery-card');
+      if(!card) return;
+      const img = card.querySelector('img');
+      openLightbox(img.src, img.alt || '');
+    });
+
+    function openLightbox(src, title) {
+      lbContent.innerHTML = `<img src="${src}" alt="${title}" class='w-full h-auto object-cover'>`;
+      lightbox.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      lbClose.focus();
+    }
+    function closeLightbox(){ lightbox.classList.add('hidden'); document.body.style.overflow = ''; }
+    lbClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e)=>{ if(e.target === lightbox) closeLightbox(); });
+    document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape' && !lightbox.classList.contains('hidden')) closeLightbox(); });
+
+    // tiny accessibility: trap focus in lightbox when open (minimal)
+    document.addEventListener('focusin', (e) => {
+      if(!lightbox.classList.contains('hidden')) {
+        if(!lightbox.contains(e.target)) { e.preventDefault(); lbClose.focus(); }
+      }
+    });
+
+    // make gallery cards keyboard-accessible
+    $$('.gallery-card').forEach(card => { card.setAttribute('tabindex', '0'); card.setAttribute('role', 'button'); });
+
+    // make hero buttons slightly animated
+    $$('.btn-primary').forEach(b => b.addEventListener('mousemove', (evt)=>{
+      const rect = b.getBoundingClientRect();
+      const x = ((evt.clientX - rect.left) / rect.width - 0.5) * 8;
+      const y = ((evt.clientY - rect.top) / rect.height - 0.5) * 6;
+      b.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1.01)`;
+    }));
+    $$('.btn-primary').forEach(b => b.addEventListener('mouseleave', ()=> b.style.transform = ''));
+
+    // if JS disabled, gallery still looks good (progressive enhancement)
+  </script>
+</body>
+</html>
